@@ -48,4 +48,39 @@ window.STORY = [
 
   { silence: 1400 },
   { title: "REINCARNATED" },
+
+  // INT. TOWN HALL - SUNRISE
+  // cam: a camera move from hall.js. text: words on screen with no speaker.
+  { act: "wake", cam: "wake", ms: 6200 },
+  { act: "footsteps", ms: 4600 },
+  { who: "AERO", line: "We’re all waiting on you.", how: "off screen" },
+  { who: "IRIS", line: "...What?", cam: "stir" },
+  { who: "AERO", line: "You’re the last one to arrive.", how: "off screen" },
+  { who: "IRIS", line: "Is this a new dead guy? Who does he think he is?", how: "thinking", cam: "lookForHim" },
+  { who: "IRIS", line: "I’ve been here for 20 years, man.", how: "speaking" },
+  { text: "The man sighs." },
+  { who: "AERO", line: "You’re not in..." },
+  { text: "The weird guy grabs your hand and inspects it.", cam: "handTaken" },
+  { who: "AERO", line: "Holy mother of- you’re in 77?", cam: "lookUpAtHim" },
+  { who: "IRIS", line: "So are you. Hate to break it to you." },
+  { text: "Before you can say anything else, the man immediately gets you up off of your feet. He sounds less wrinkly than he is.", cam: "pulledUp" },
+  { text: "You look him up and down.", cam: "lookHimOver" },
+  { who: "IRIS", line: "Lucky. You died late." },
+  { who: "AERO", line: "I’m 44." },
+  { who: "IRIS", line: "Oh my god.", how: "hushed" },
+  { who: "AERO", line: "And..." },
+  { text: "He flashes his hand at you. On the dorsal, it says clearly: 05.", cam: "lookAtHisHand" },
+  { who: "IRIS", line: "How?", how: "dumbfounded" },
+  { who: "AERO", line: "This isn’t your district. You couldn’t tell?", cam: "lookAtHim" },
+  { who: "IRIS", line: "Forgive me. 20 years in the afterlife makes me averse to change.", how: "sarcastic" },
+  { who: "AERO", line: "Only 20? Hm.", how: "judging" },
+  { who: "IRIS", line: "Yes, yes, I’m practically a newborn. But I know many ancient people, alright?" },
+  { who: "IRIS", line: "Does your district have folks from Before Christ?" },
+  { who: "AERO", line: "“Before Christ” isn’t real. Now, come." },
+  { text: "He begins to walk away.", cam: "turnToDoor" },
+  { who: "IRIS", line: "Can’t do anything but follow.", how: "thinking" },
+  { act: "fadeOut", cam: "follow", ms: 8000 },
 ];
+
+// Name shown on the text box. Iris has not met Aero yet, so he has no name here.
+window.NAMES = { IRIS: "Iris", AERO: "???" };

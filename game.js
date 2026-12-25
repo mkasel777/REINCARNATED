@@ -4,11 +4,15 @@
   const FONT = 'Georgia, "Times New Roman", serif';
   const WHITE = [244, 238, 224];
   const GOLD = [255, 214, 122];
+  const LILAC = [214, 190, 255];
+  const HUE = { IRIS: "#8d63d2", AERO: "#b9772b" };  // name plate colours
   const WORD_GAP = 95;      // ms between words appearing
   const FADE_IN = 700;
   const FADE_OUT = 650;
+  const TALK_GAP = 42;      // in the text box words come faster
+  const TALK_IN = 160;
 
-  const canvas = document.getElementById("c");
+  const canvas = document.getElementById("ink");
   const ctx = canvas.getContext("2d");
   const lineEl = document.getElementById("line");
   const choicesEl = document.getElementById("choices");
@@ -17,16 +21,18 @@
   const GAME = (window.GAME = { state: {}, morality: 0, phase: "", text: "" });
 
   let W, H, PX;             // canvas size in chunky pixels; PX = CSS pixels per chunky pixel
+  let box = null, boxA = 0, bandA = 0, plate = null;  // text box, its fade, narration shade, name
+  let cover = 1, lids = 0, inHall = false, then = 0;  // black over the hall, eyelids (1 = open)
   let queue, beat, words, buttons, phase, phaseAt, readyAt, picked, focus;
 
   // ---------- drawing words ----------
 
   // Render one word small, then flatten its soft edges to a few steps so it reads as pixels.
-  function sprite(text, size, rgb, spacing = 0) {
+  function sprite(text, size, rgb, spacing = 0, italic = false) {
     const cv = document.createElement("canvas");
     const g = cv.getContext("2d", { willReadFrequently: true });
     const style = () => {
-      g.font = `${size}px ${FONT}`;
+      g.font = `${italic ? "italic " : ""}${size}px ${FONT}`;
       if ("letterSpacing" in g) g.letterSpacing = spacing + "px";
       g.textBaseline = "alphabetic";
     };
@@ -49,9 +55,9 @@
     return { cv, adv, pad };
   }
 
-  function makeWord(text, size, rgb, spacing) {
+  function makeWord(text, size, rgb, spacing, italic) {
     return {
-      ...sprite(text, size, rgb, spacing), text, x: 0, y: 0, delay: 0,
+      ...sprite(text, size, rgb, spacing, italic), text, x: 0, y: 0, delay: 0,
       seed: Math.random() * 6.28, speed: 0.55 + Math.random() * 0.35,
       dx: (Math.random() - 0.5) * 10, dy: 5 + Math.random() * 8,
     };
@@ -67,6 +73,7 @@
     words = [];
     buttons = [];
     if (!beat) return;
+    if (beat.who || beat.text) return layoutTalk();
 
     if (beat.title) {
       let size = Math.min(W * 0.115, H * 0.26);
@@ -127,6 +134,42 @@
     }
   }
 
+  // Spoken lines sit in the text box; narration floats in the same place with no box.
+  function layoutTalk() {
+    const say = beat.line || beat.text;
+    const think = beat.how === "thinking";
+    const base = Math.round(Math.max(21, Math.min(30, innerWidth * 0.023, innerHeight * 0.05)) / PX);
+    const size = beat.how === "hushed" ? Math.round(base * 0.82) : base;
+    const lineH = Math.round(base * 1.45), space = size * 0.34, pad = Math.round(base * 1.1);
+    const bw = Math.round(Math.min(W * 0.92, 900 / PX)), maxW = bw - pad * 2.4;
+
+    const lines = [[]];
+    let width = 0, t = 60;
+    for (const text of say.split(" ")) {
+      const w = makeWord(text, size, think ? LILAC : WHITE, 0, think);
+      w.talk = true; w.dx = 0; w.dy = beat.who ? 0 : 4;
+      if (width && width + w.adv > maxW) { lines.push([]); width = 0; }
+      w.delay = t;
+      t += TALK_GAP + (/\.\.\./.test(text) ? 320 : /[.?!]”?$/.test(text) ? 200 : /,”?$/.test(text) ? 90 : 0);
+      lines.at(-1).push(w);
+      width += w.adv + space;
+      words.push(w);
+    }
+
+    const bh = Math.max(2, lines.length) * lineH + pad * 1.7;
+    const bx = Math.round((W - bw) / 2), by = Math.round(H - bh - Math.max(8, H * 0.045));
+    if (beat.who) {
+      box = { x: bx, y: by, w: bw, h: Math.round(bh), hue: HUE[beat.who] };
+      plate = sprite(window.NAMES[beat.who], Math.round(base * 0.95), WHITE, 0.5);
+    }
+    let y = beat.who ? by + pad * 0.95 : by + (bh - lines.length * lineH) / 2;
+    for (const line of lines) {
+      let x = beat.who ? bx + pad * 1.2 : (W - line.reduce((s, w) => s + w.adv + space, -space)) / 2;
+      for (const w of line) { w.x = x; w.y = y; x += w.adv + space; }
+      y += lineH;
+    }
+  }
+
   // ---------- choices ----------
 
   function placeButtons() {
@@ -169,19 +212,31 @@
 
   function next() {
     beat = queue.shift();
+    if (beat.act === "wake" && !HALL.ready) {        // still loading: stay on black
+      queue.unshift(beat);
+      beat = { silence: 100 };
+    }
     picked = focus = -1;
-    GAME.text = beat.say || beat.title || "";
-    lineEl.textContent = GAME.text;
-    setPhase(beat.silence ? "silence" : "enter");
+    GAME.text = beat.say || beat.title || beat.line || beat.text || "";
+    lineEl.textContent = beat.who ? `${window.NAMES[beat.who]}: ${GAME.text}` : GAME.text;
+    if (beat.act === "wake") { inHall = true; cover = 0; lids = 0; HALL.show(true); }
+    if (beat.act === "footsteps") { HALL.approach(); lineEl.textContent = "Footsteps."; }
+    if (beat.cam) HALL.go(beat.cam);
+    setPhase(beat.silence ? "silence" : beat.act ? "act" : "enter");
     layout();
-    readyAt = words.length ? words.at(-1).delay + FADE_IN : 0;
+    readyAt = words.length ? words.at(-1).delay + (words[0].talk ? TALK_IN : FADE_IN) : 0;
   }
 
   function start() {
     GAME.state = {};
     GAME.morality = 0;
     queue = [...window.STORY];
-    beat = null;
+    // Add #hall to the address to skip straight to the town hall.
+    if (location.hash === "#hall") queue = queue.slice(queue.findIndex((b) => b.act === "wake"));
+    beat = box = null;
+    inHall = false; cover = 1; lids = boxA = bandA = 0;
+    HALL.show(false);
+    HALL.hush();
     layout();
     setPhase("silence");
     beat = { silence: 1200 };
@@ -192,7 +247,7 @@
       phaseAt = performance.now() - readyAt;  // finish revealing the line
     } else if (phase === "wait") {
       setPhase("leave");
-    } else if (phase === "end" && performance.now() - phaseAt > 1500) {
+    } else if (phase === "end" && performance.now() - phaseAt > (beat.title ? 1500 : 0)) {
       setPhase("leave");
     }
   }
@@ -200,19 +255,31 @@
   function update(now) {
     const t = now - phaseAt;
     if (phase === "silence" && t > beat.silence) next();
-    else if (phase === "enter" && t >= readyAt) {
+    else if (phase === "act") {
+      if (beat.act === "wake") lids = eyes(t / beat.ms);
+      if (beat.act === "fadeOut") cover = Math.max(0, Math.min(1, (t / beat.ms - 0.45) / 0.5));
+      if (t > beat.ms) { if (queue.length) next(); else { cover = 1; setPhase("end"); } }
+    } else if (phase === "enter" && t >= readyAt) {
       setPhase(beat.title ? "end" : beat.choice ? "choose" : "wait");
       if (beat.choice) placeButtons();
-    } else if (phase === "leave" && t > FADE_OUT + 250) {
+    } else if (phase === "leave" && t > (inHall ? 170 : FADE_OUT + 250)) {
       if (queue.length) next(); else start();
     }
+  }
+
+  // Two heavy blinks, then awake.
+  function eyes(k) {
+    const key = [[0, 0], [0.12, 0], [0.26, 0.3], [0.36, 0], [0.42, 0], [0.56, 0.55], [0.64, 0.12], [0.86, 1], [1, 1]];
+    const i = Math.max(1, key.findIndex(([at]) => at >= k)), [a, u] = key[i - 1], [b, v] = key[i];
+    const q = Math.min(1, Math.max(0, (k - a) / (b - a)));
+    return k >= 1 ? 1 : u + (v - u) * q * q * (3 - 2 * q);
   }
 
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
   function drawWord(w, now, alpha, ox, oy, img = w.cv) {
     const s = now / 1000;
-    const amp = calm.matches ? 0 : beat.title ? 2.4 : 2.2;
+    const amp = calm.matches || beat.who ? 0 : beat.text ? 0.9 : beat.title ? 2.4 : 2.2;
     const bx = Math.sin(s * w.speed * 0.7 + w.seed * 2) * amp * 0.35;
     const by = Math.sin(s * w.speed + w.seed) * amp;
     ctx.globalAlpha = Math.round(alpha * 8) / 8;
@@ -223,14 +290,14 @@
   function draw(now) {
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
-    if (phase === "silence") return;
+    if (inHall) drawHall(now); else ctx.fillRect(0, 0, W, H);
+    if (phase === "silence" || phase === "act") return;
     const t = now - phaseAt;
     const move = calm.matches ? 0 : 1;
-    const out = phase === "leave" ? Math.min(1, t / FADE_OUT) : 0;
+    const out = phase === "leave" ? Math.min(1, t / (inHall ? 130 : FADE_OUT)) : 0;
 
     for (const w of words) {
-      const k = phase === "enter" ? ease((t - w.delay) / FADE_IN) : 1;
+      const k = phase === "enter" ? ease((t - w.delay) / (w.talk ? TALK_IN : FADE_IN)) : 1;
       const a = k * (1 - out);
       if (a > 0) drawWord(w, now, a, (w.dx * (1 - k) + w.dx * out) * move, (w.dy * (1 - k) - w.dy * 1.6 * out) * move);
     }
@@ -246,12 +313,72 @@
     }
 
     // Small drifting diamond: "click to continue".
-    if (phase === "wait" && t > 500) {
+    if ((phase === "wait" && t > (inHall ? 150 : 500)) || (phase === "end" && !beat.title && t > 1200)) {
       ctx.globalAlpha = 0.35 + 0.25 * Math.sin(now / 420);
       ctx.fillStyle = `rgb(${GOLD})`;
-      const x = Math.round(W / 2), y = Math.round(H * 0.88);
+      const x = beat.who ? box.x + box.w - 12 : Math.round(W / 2);
+      const y = beat.who ? box.y + box.h - 11 : Math.round(H * (beat.text ? 0.95 : 0.88));
       for (let r = -3; r <= 3; r++) ctx.fillRect(x - (3 - Math.abs(r)), y + r, (3 - Math.abs(r)) * 2 + 1, 1);
     }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawHall(now) {
+    const dt = Math.min(100, now - then);
+    then = now;
+    if (cover < 1) HALL.draw(now);
+    ctx.clearRect(0, 0, W, H);
+
+    // Eyelids: two curved edges closing on the middle of the view.
+    if (lids < 1) {
+      const gap = lids * H * 0.75, bow = H * 0.22 * Math.min(1, lids * 3);
+      for (let x = 0; x < W; x += 2) {
+        const u = (x / W) * 2 - 1, open = Math.round(Math.max(0, gap - bow * u * u));
+        ctx.fillRect(x, 0, 2, H / 2 - open);
+        ctx.fillRect(x, H / 2 + open, 2, H);
+      }
+    }
+
+    // Shade behind narration, and the text box, each fading as needed.
+    const live = phase !== "act" && phase !== "end";
+    const step = (v, on) => Math.max(0, Math.min(1, v + (on ? dt : -dt) / 200));
+    bandA = step(bandA, live && beat.text);
+    boxA = step(boxA, live && beat.who);
+    if (bandA) {
+      const g = ctx.createLinearGradient(0, H * 0.5, 0, H);
+      g.addColorStop(0, "rgba(14,8,20,0)");
+      g.addColorStop(0.45, `rgba(14,8,20,${0.72 * bandA})`);
+      g.addColorStop(1, `rgba(14,8,20,${0.88 * bandA})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, H * 0.5, W, H * 0.5 + 1);
+    }
+    if (boxA && box) drawBox();
+
+    if (cover) { ctx.globalAlpha = cover; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  }
+
+  // Dark panel with stepped corners and a gold line, like leaded glass.
+  function drawBox() {
+    const { x, y, w, h, hue } = box, c = 4;
+    ctx.globalAlpha = boxA;
+    const cut = (i) => {
+      ctx.fillRect(x + c + i, y + i, w - c * 2 - i * 2, h - i * 2);
+      ctx.fillRect(x + i, y + c + i, w - i * 2, h - c * 2 - i * 2);
+      ctx.fillRect(x + c / 2 + i, y + c / 2 + i, w - c - i * 2, h - c - i * 2);
+    };
+    ctx.globalAlpha = boxA * 0.9;
+    ctx.fillStyle = "#120b1a"; cut(-1);
+    ctx.globalAlpha = boxA;
+    ctx.fillStyle = "#b8904a";
+    ctx.fillRect(x + c, y, w - c * 2, 1); ctx.fillRect(x + c, y + h - 1, w - c * 2, 1);
+    ctx.fillRect(x, y + c, 1, h - c * 2); ctx.fillRect(x + w - 1, y + c, 1, h - c * 2);
+    for (const [px, py] of [[x + 2, y + 2], [x + w - 4, y + 2], [x + 2, y + h - 4], [x + w - 4, y + h - 4]]) ctx.fillRect(px, py, 2, 2);
+
+    const pw = Math.ceil(plate.adv) + 20, ph = Math.round((plate.cv.height - plate.pad * 2) * 0.98), py = y - Math.round(ph * 0.68);
+    ctx.fillStyle = "#120b1a"; ctx.fillRect(x + 9, py - 1, pw + 2, ph + 2);
+    ctx.fillStyle = hue; ctx.fillRect(x + 10, py, pw, ph);
+    ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.fillRect(x + 10, py, pw, 1);
+    ctx.drawImage(plate.cv, x + 20 - plate.pad, py - plate.pad - Math.round(ph * 0.05));
     ctx.globalAlpha = 1;
   }
 
@@ -282,4 +409,5 @@
 
   start();
   requestAnimationFrame(frame);
+  HALL.load().then(() => { HALL.ready = true; });  // fetched while the intro plays
 })();
