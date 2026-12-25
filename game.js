@@ -13,6 +13,13 @@
   const TALK_IN = 160;
 
   const canvas = document.getElementById("ink");
+  const note = document.getElementById("note");
+  if (!canvas || !note || !window.HALL) {
+    // An old saved copy of the page met this newer script: fetch the page again, once.
+    if (!sessionStorage.getItem("refetched")) { sessionStorage.setItem("refetched", "1"); location.reload(); }
+    return;
+  }
+  sessionStorage.removeItem("refetched");
   const ctx = canvas.getContext("2d");
   const lineEl = document.getElementById("line");
   const choicesEl = document.getElementById("choices");
@@ -215,6 +222,10 @@
     if (beat.act === "wake" && !HALL.ready) {        // still loading: stay on black
       queue.unshift(beat);
       beat = { silence: 100 };
+      note.textContent = "Loading the town hall...";
+    } else if (beat.act === "wake") {
+      note.textContent = HALL.ok ? "" : "The 3D town hall could not load here. The story still plays.";
+      note.className = HALL.ok ? "" : "top";
     }
     picked = focus = -1;
     GAME.text = beat.say || beat.title || beat.line || beat.text || "";
@@ -236,6 +247,7 @@
     beat = box = null;
     inHall = false; cover = 1; lids = boxA = bandA = 0;
     HALL.show(false);
+    note.textContent = note.className = "";
     HALL.hush();
     layout();
     setPhase("silence");

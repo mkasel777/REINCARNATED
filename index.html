@@ -12,6 +12,9 @@
   /* Real buttons sit invisibly over the drawn words, so keyboard and screen readers work. */
   #choices button { position: fixed; background: none; border: 0; padding: 0; color: transparent;
                     font-size: 1px; cursor: pointer; outline: none; }
+  #note { position: fixed; left: 0; right: 0; top: 47%; padding: 0 24px; text-align: center; pointer-events: none;
+          color: #ffd67a; font: 18px/1.5 Georgia, "Times New Roman", serif; }
+  #note.top { top: 16px; font-size: 15px; }
   #line { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
@@ -20,9 +23,17 @@
 <canvas id="ink" aria-hidden="true"></canvas>
 <div id="line" aria-live="polite"></div>
 <div id="choices"></div>
-<script src="story.js"></script>
-<script src="render.js"></script>
-<script src="hall.js"></script>
-<script src="game.js"></script>
+<div id="note" role="status"></div>
+<script>
+  // If anything breaks, say so instead of leaving a black screen.
+  addEventListener("error", () => {
+    document.getElementById("note").textContent = "The game could not start. Please refresh the page.";
+  });
+</script>
+<!-- Raise the number after ?v= whenever a script changes, so browsers never mix old and new files. -->
+<script src="story.js?v=3"></script>
+<script src="render.js?v=3"></script>
+<script src="hall.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
