@@ -26,9 +26,18 @@ function make(ctx, seconds, fn, channels = 1) { const n = Math.ceil(ctx.sampleRa
 function hiss(d, sr, at, len, gain, lo, hi) { let a = 0, b = 0; const ka = 1 - Math.exp(-6.283 * hi / sr), kb = 1 - Math.exp(-6.283 * lo / sr), i0 = Math.floor(at * sr); for (let i = i0; i < d.length; i++) { const t = (i - i0) / sr; if (t > len * 7) break; a += ka * (Math.random() * 2 - 1 - a); b += kb * (a - b); d[i] += (a - b) * gain * Math.min(1, t / .002) * Math.exp(-t / len); } }
 function knock(d, sr, at, len, gain, f) { const i0 = Math.floor(at * sr); for (let i = i0; i < d.length; i++) { const t = (i - i0) / sr; if (t > len * 7) break; d[i] += Math.sin(6.283 * f * t * (1 - t * .8)) * gain * Math.min(1, t / .0015) * Math.exp(-t / len); } }
 const crumbs = (d, sr, n, span, len, gain, lo, hi) => { for (let i = 0; i < n; i++) hiss(d, sr, rnd(0, span), len * rnd(.5, 1.4), gain * rnd(.4, 1), lo, hi); };
+// how the ground changes the shoe: top cuts the high part, low cuts the boom that makes a step sound like wood, shoe and add are how loud the shoe and the ground are, dull softens the ground's own sound
+const GROUND = {
+  grass:  { top: 520, shoe: .55, add: .42, dull: 1900 },
+  carpet: { top: 1300 },
+  sand:   { top: 3200, add: .14 },
+  wood:   { top: 7000 },
+  stone:  { low: 330, shoe: 1.0, add: .26, toe: .45, dull: 5200 },
+};
 const RECIPES = {
   // laid softly under a character's own step where the ground is not hard
-  grass:  [.32, (d, sr) => { crumbs(d, sr, 9, .11, .014, .42, 1200, 5200); }],
+  grass:  [.42, (d, sr) => { hiss(d, sr, .004, .038, .55, 500, 2600); hiss(d, sr, .085, .045, .42, 700, 3200); crumbs(d, sr, 14, .17, .012, .34, 1400, 4200); }],   // blades pressed down, then brushed as the foot rolls
+  stone:  [.16, (d, sr) => { hiss(d, sr, 0, .0028, 1.5, 1800, 9000); knock(d, sr, 0, .0045, .34, rnd(2300, 2700)); knock(d, sr, 0, .003, .22, rnd(3900, 4500)); hiss(d, sr, .002, .013, .30, 1500, 6000); crumbs(d, sr, 6, .055, .004, .30, 2600, 8500); }],   // a dry click with grit under the sole; stone does not boom
   sand:   [.32, (d, sr) => { crumbs(d, sr, 16, .10, .007, .55, 1800, 7500); }],
   latch:  [.40, (d, sr) => { hiss(d, sr, 0, .005, .7, 1500, 7000); knock(d, sr, 0, .012, .3, 720); hiss(d, sr, .09, .007, .9, 1100, 6000); knock(d, sr, .09, .020, .35, 410); }],
   shut:   [.70, (d, sr) => { knock(d, sr, 0, .075, .8, 74); knock(d, sr, 0, .040, .35, 148); hiss(d, sr, 0, .020, .5, 150, 1600); hiss(d, sr, .055, .006, .5, 1200, 5500); }],
@@ -50,13 +59,13 @@ function desk(ctx) {
   return { input, master, shoe,
     // who takes a step, on what, how hard; far: metres away, side: -1 left to 1 right
     foot(who, foot, ground, gain = 1, far = 0, side = 0) {
-      const set = shoe(who)[foot], s = ctx.createBufferSource(), soft = ctx.createBiquadFilter(), g = ctx.createGain(), pan = ctx.createStereoPanner(), hum = STEPS.WALKS[who].hum, near = 2.6 / (.7 + Math.max(2, far) * .16);
-      s.buffer = set[Math.floor(Math.random() * set.length)]; soft.type = "lowpass"; soft.Q.value = .5; soft.frequency.value = Math.min(17000 / (1 + far / 9), hum ? 17000 : { grass: 1500, carpet: 1300, sand: 3200, wood: 7000 }[ground] || 17000);
-      g.gain.value = gain * near; pan.pan.value = side; s.connect(soft); soft.connect(g); g.connect(pan); pan.connect(feet); s.start();
-      if (bank[ground] && !hum) this.play(ground, gain * near * .14); }, get level() { return now; },
+      const set = shoe(who)[foot], s = ctx.createBufferSource(), soft = ctx.createBiquadFilter(), g = ctx.createGain(), pan = ctx.createStereoPanner(), W = STEPS.WALKS[who], hum = W.hum, G = !hum && GROUND[ground] || {}, near = 2.6 / (.7 + Math.max(2, far) * .16);
+      s.buffer = set[Math.floor(Math.random() * set.length)]; soft.type = "lowpass"; soft.Q.value = .5; soft.frequency.value = Math.min(17000 / (1 + far / 9), G.top || 17000);
+      g.gain.value = gain * near * (G.shoe || 1); pan.pan.value = side; s.connect(soft); if (G.low) { const cut = ctx.createBiquadFilter(); cut.type = "highpass"; cut.Q.value = .5; cut.frequency.value = G.low; soft.connect(cut); cut.connect(g); } else soft.connect(g); g.connect(pan); pan.connect(feet); s.start();
+      if (G.add) { const v = gain * near * G.add * (G.low ? .35 + W.hard : 1), rate = Math.pow(W.tone, .35); let to = pan; if (G.dull) { to = ctx.createBiquadFilter(); to.type = "lowpass"; to.Q.value = .5; to.frequency.value = G.dull; to.connect(pan); } this.play(ground, v, 0, to, rate); if (G.toe) this.play(ground, v * G.toe, W.roll / 1000, to, rate * 1.1); } }, get level() { return now; },
     // the old room's echo fades with the screen while the new one opens up
     set(k, quick) { if (k === now) return; now = k; const t = ctx.currentTime; for (const [n, r] of Object.entries(rooms)) for (const [p, v] of [[r.send.gain, n === k ? 1 : 0], [r.back.gain, n === k ? r.wet : 0]]) { if (quick) { p.value = v; continue; } p.cancelScheduledValues(t); p.setTargetAtTime(v, t, v ? .01 : .09); } },
-    play(name, gain = 1, at = 0) { const s = ctx.createBufferSource(), g = ctx.createGain(), set = bank[name]; s.buffer = set[Math.floor(Math.random() * set.length)]; s.playbackRate.value = rnd(.94, 1.06); g.gain.value = gain; s.connect(g); g.connect(input); s.start(ctx.currentTime + at); } };
+    play(name, gain = 1, at = 0, to = input, rate = 1) { const s = ctx.createBufferSource(), g = ctx.createGain(), set = bank[name]; s.buffer = set[Math.floor(Math.random() * set.length)]; s.playbackRate.value = rnd(.94, 1.06) * rate; g.gain.value = gain; s.connect(g); g.connect(to); s.start(ctx.currentTime + at); } };
 }
 
 // ---------- what you are walking on ----------
