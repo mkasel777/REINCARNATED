@@ -31,6 +31,7 @@
   let box = null, boxA = 0, bandA = 0, plate = null;  // text box, its fade, narration shade, name
   let cover = 1, lids = 0, inHall = false, then = 0;  // black over the hall, eyelids (1 = open)
   let resume = null;        // after a skip into the town hall: the camera moves already made
+  let syllables = [];       // when each bit of voice plays in this line
   let queue, beat, words, buttons, phase, phaseAt, readyAt, picked, focus;
 
   // ---------- drawing words ----------
@@ -46,6 +47,7 @@
     };
     style();
     const adv = g.measureText(text).width;
+    const ends = [...text].map((_, i, all) => g.measureText(all.slice(0, i + 1).join("")).width);  // where each letter stops
     const pad = 4;
     cv.width = Math.ceil(adv) + pad * 2;
     cv.height = Math.ceil(size * 1.5) + pad * 2;
@@ -60,7 +62,7 @@
       d[i + 3] = Math.round(a * 3) * 85;
     }
     g.putImageData(img, 0, 0);
-    return { cv, adv, pad };
+    return { cv, adv, pad, ends };
   }
 
   function makeWord(text, size, rgb, spacing, italic) {
@@ -79,6 +81,7 @@
     W = canvas.width = Math.ceil(innerWidth / PX);
     H = canvas.height = Math.ceil(innerHeight / PX);
     words = [];
+    syllables = [];
     buttons = [];
     if (!beat) return;
     if (beat.who || beat.text) return layoutTalk();
@@ -152,13 +155,24 @@
     const bw = Math.round(Math.min(W * 0.92, 900 / PX)), maxW = bw - pad * 2.4;
 
     const lines = [[]];
-    let width = 0, t = 60;
+    let width = 0, t = 60, letters = 0;
+    const voice = window.VOICE?.VOICES[beat.who];
     for (const text of say.split(" ")) {
       const w = makeWord(text, size, think ? LILAC : WHITE, 0, think);
       w.talk = true; w.dx = 0; w.dy = beat.who ? 0 : 4;
       if (width && width + w.adv > maxW) { lines.push([]); width = 0; }
       w.delay = t;
-      t += TALK_GAP + (/\.\.\./.test(text) ? 320 : /[.?!]”?$/.test(text) ? 200 : /,”?$/.test(text) ? 90 : 0);
+      if (voice) {
+        // Typed out letter by letter, with a syllable every few letters.
+        w.letter = voice.letter;
+        [...text].forEach((c, i) => {
+          if (/[\p{L}\p{N}]/u.test(c) && letters++ % voice.every === 0) syllables.push(t + i * voice.letter);
+        });
+        t += (w.ends.length + 1) * voice.letter;
+      }
+      const pause = /\.\.\./.test(text) ? 320 : /[.?!]”?$/.test(text) ? 200 : /,”?$/.test(text) ? 90 : 0;
+      if (pause) letters = 0;
+      t += (voice ? 0 : TALK_GAP) + pause;
       lines.at(-1).push(w);
       width += w.adv + space;
       words.push(w);
@@ -244,7 +258,12 @@
     if (beat.shake) HALL.shake();
     setPhase(beat.silence ? "silence" : beat.act ? "act" : "enter");
     layout();
-    readyAt = words.length ? words.at(-1).delay + (words[0].talk ? TALK_IN : FADE_IN) : 0;
+    const end = words.at(-1);
+    readyAt = end ? end.delay + (end.letter ? end.letter * end.ends.length : end.talk ? TALK_IN : FADE_IN) : 0;
+    if (syllables.length) {
+      const late = performance.now() - phaseAt;
+      window.VOICE?.speak(beat.who, syllables.map((ms) => ms - late), beat.how);
+    }
   }
 
   function start() {
@@ -264,6 +283,7 @@
     note.textContent = note.className = "";
     choicesEl.replaceChildren();
     HALL.hush();
+    window.VOICE?.hush();
     layout();
     setPhase("silence");
     beat = { silence: wait };
@@ -307,6 +327,7 @@
   function advance() {
     if (phase === "enter") {
       phaseAt = performance.now() - readyAt;  // finish revealing the line
+      window.VOICE?.hush();
     } else if (phase === "wait") {
       setPhase("leave");
     } else if (phase === "end" && performance.now() - phaseAt > (beat.title ? 1500 : 0)) {
@@ -339,14 +360,17 @@
 
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
-  function drawWord(w, now, alpha, ox, oy, img = w.cv) {
+  function drawWord(w, now, alpha, ox, oy, img = w.cv, shown) {
     const s = now / 1000;
     const amp = calm.matches || beat.who ? 0 : beat.text ? 0.9 : beat.title ? 2.4 : 2.2;
     const bx = Math.sin(s * w.speed * 0.7 + w.seed * 2) * amp * 0.35;
     const by = Math.sin(s * w.speed + w.seed) * amp;
     ctx.globalAlpha = Math.round(alpha * 8) / 8;
     // Whole-pixel positions keep the letters crisp while they drift.
-    ctx.drawImage(img, Math.round(w.x + bx + ox) - w.pad, Math.round(w.y + by + oy) - w.pad);
+    const x = Math.round(w.x + bx + ox) - w.pad, y = Math.round(w.y + by + oy) - w.pad;
+    if (shown === undefined) return void ctx.drawImage(img, x, y);
+    const cut = Math.min(img.width, Math.ceil(w.pad + w.ends[shown - 1] + 1));  // only the letters typed so far
+    ctx.drawImage(img, 0, 0, cut, img.height, x, y, cut, img.height);
   }
 
   function draw(now) {
@@ -359,6 +383,11 @@
     const out = phase === "leave" ? Math.min(1, t / (inHall ? 130 : FADE_OUT)) : 0;
 
     for (const w of words) {
+      if (w.letter) {
+        const n = phase === "enter" ? Math.min(w.ends.length, Math.floor((t - w.delay) / w.letter) + 1) : w.ends.length;
+        if (n > 0 && out < 1) drawWord(w, now, 1 - out, 0, 0, w.cv, n < w.ends.length ? n : undefined);
+        continue;
+      }
       const k = phase === "enter" ? ease((t - w.delay) / (w.talk ? TALK_IN : FADE_IN)) : 1;
       const a = k * (1 - out);
       if (a > 0) drawWord(w, now, a, (w.dx * (1 - k) + w.dx * out) * move, (w.dy * (1 - k) - w.dy * 1.6 * out) * move);

@@ -8,6 +8,7 @@ Add `#hall` to the address to skip straight to the town hall.
 - `hall.js`: camera moves and sunrise light in the town hall
 - `steps.js`: every character's footsteps; `footsteps.html` plays them side by side
 - `menu.js`: the "Skip to" menu, top right; scene names are the `chapter` values in `story.js`
+- `voices.js`: the pixelated speaking voices: pitch, speed and tone for each character
 - `render.js`, `data/`: the 3D town hall, copied unchanged from the environment design
 
 Click, Space or Enter continues. Arrow keys and Enter (or a click) pick a choice.
