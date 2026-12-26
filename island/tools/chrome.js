@@ -1,0 +1,8 @@
+// opens a hidden Chrome for the checks in this folder: module.exports(async ({send, ev, wait, url}) => ..., seconds allowed)
+const {spawn}=require("child_process"),fs=require("fs"),os=require("os"),path=require("path"),port=9300+process.pid%500,dir=fs.mkdtempSync(path.join(os.tmpdir(),"check-"));
+module.exports=async(fn,T=60)=>{const c=spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",["--headless=new","--user-data-dir="+dir,"--no-first-run","--use-angle=metal","--mute-audio","--autoplay-policy=no-user-gesture-required","--window-size=640,360","--remote-debugging-port="+port,"--allow-file-access-from-files","about:blank"],{stdio:"ignore"}),wait=ms=>new Promise(r=>setTimeout(r,ms)),end=n=>{c.kill();process.exit(n)};
+setTimeout(()=>{console.log("TIMEOUT");end(1)},T*1000);
+try{let t;for(let i=0;i<150&&!t;i++){await wait(150);try{t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(q=>q.type==="page")}catch{}}
+const ws=new WebSocket(t.webSocketDebuggerUrl),R={};let id=0;await new Promise(r=>ws.onopen=r);ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)R[m.id](m)};const send=(method,params={})=>new Promise(r=>{R[++id]=m=>r(m.result||m.error);ws.send(JSON.stringify({id,method,params}))});
+const ev=async x=>{const r=await send("Runtime.evaluate",{expression:x,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description);return r.result?.value};await send("Page.enable");
+await fn({send,ev,wait,url:"file://"+path.resolve(__dirname,"../game/index.html")});end(0)}catch(e){console.log("FAIL",e.message);end(1)}};
