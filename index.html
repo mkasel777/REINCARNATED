@@ -16,20 +16,45 @@
           color: #ffd67a; font: 18px/1.5 Georgia, "Times New Roman", serif; }
   #note.top { top: 64px; font-size: 15px; }
   #line { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #walk { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; z-index: 5; }
   #menu { position: fixed; top: 12px; right: 12px; z-index: 10; font: 15px/1.4 Georgia, "Times New Roman", serif;
-          display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-  #menu button { font: inherit; color: #f4eee0; background: none; border: 0; text-align: left; cursor: pointer; }
-  #menu button:focus-visible { outline: 2px solid #ffd67a; outline-offset: -2px; }
+          color: #f4eee0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  #menu button, #menu select { font: inherit; color: #f4eee0; background: none; border: 0; text-align: left; cursor: pointer; }
+  #menu :is(button, input, select):focus-visible { outline: 2px solid #ffd67a; outline-offset: -2px; }
   #menu .open { padding: 8px 14px; background: rgba(18,11,26,.85); border: 2px solid #b8904a; }
   #menu .open:hover { color: #ffd67a; }
-  #menu nav { width: min(360px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow-y: auto; position: relative;
-              box-sizing: border-box; background: #120b1a; border: 2px solid #b8904a; scrollbar-color: #b8904a #120b1a; }
-  #menu nav[hidden] { display: none; }
-  #menu nav button { display: block; width: 100%; padding: 7px 14px; }
-  #menu .chapter { position: sticky; top: 0; background: #2a1a3d; color: #ffd67a; }
-  #menu .moment { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #menu .branch { padding-left: 32px; }
-  #menu nav button:hover { background: #4a3169; }
+  #menu .panel { width: min(420px, calc(100vw - 24px)); height: min(600px, calc(100vh - 80px)); box-sizing: border-box;
+                 display: flex; flex-direction: column; background: #120b1a; border: 2px solid #b8904a; }
+  #menu [hidden] { display: none !important; }
+  #menu .tabs { display: flex; border-bottom: 2px solid #b8904a; }
+  #menu .tabs button { flex: 1 1 auto; padding: 9px 4px; text-align: center; background: #2a1a3d; }
+  #menu [aria-pressed=true] { background: #6b46a8 !important; }
+  #menu .page { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; scrollbar-color: #b8904a #120b1a; }
+  #menu .page.moments { padding: 0; }
+  #menu h2 { margin: 16px 0 6px; font-size: 15px; font-weight: 400; color: #ffd67a; }
+  #menu h2:first-child { margin-top: 0; }
+  #menu .item, #menu .pick button { padding: 7px 10px; background: #2a1a3d; }
+  #menu .item { display: block; width: 100%; margin-bottom: 6px; }
+  #menu .way { padding: 12px; border: 2px solid #b8904a; }
+  #menu .way[aria-pressed=true] { border-color: #ffd67a; }
+  #menu .way strong { display: block; font-size: 17px; font-weight: 400; color: #ffd67a; }
+  #menu .way:disabled { opacity: .45; cursor: default; }
+  #menu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #menu .grid .item { margin: 0; }
+  #menu .row { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+  #menu .row > span { flex: 1; }
+  #menu .pick { display: flex; gap: 4px; }
+  #menu input { accent-color: #b8904a; cursor: pointer; }
+  #menu input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
+  #menu input[type=range] { width: 42%; }
+  #menu output { width: 42px; text-align: right; }
+  #menu select { padding: 7px 10px; background: #2a1a3d; }
+  #menu dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 10px 0 0; }
+  #menu dt { color: #ffd67a; } #menu dd { margin: 0; }
+  #menu .moments button { display: block; width: 100%; padding: 7px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #menu .moments .chapter { position: sticky; top: 0; background: #2a1a3d; color: #ffd67a; }
+  #menu .moments .branch { padding-left: 32px; }
+  #menu .page button:not(:disabled):hover { background: #4a3169; }
   #menu [aria-current] { background: #6b46a8; }
 </style>
 </head>
@@ -47,12 +72,15 @@
   });
 </script>
 <!-- Raise the number after ?v= whenever a script changes, so browsers never mix old and new files. -->
-<script src="story.js?v=16"></script>
-<script src="render.js?v=16"></script>
-<script src="steps.js?v=16"></script>
-<script src="voices.js?v=16"></script>
-<script src="hall.js?v=16"></script>
-<script src="game.js?v=16"></script>
-<script src="menu.js?v=16"></script>
+<script src="settings.js?v=24"></script>
+<script src="story.js?v=24"></script>
+<script src="world/time.js?v=24"></script>
+<script src="render.js?v=24"></script>
+<script src="steps.js?v=24"></script>
+<script src="voices.js?v=24"></script>
+<script src="hall.js?v=24"></script>
+<script src="game.js?v=24"></script>
+<script src="walk.js?v=24"></script>
+<script src="menu.js?v=24"></script>
 </body>
 </html>

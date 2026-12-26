@@ -1,40 +1,28 @@
-// Footsteps, made in code. Every character has their own shoes and their own walk.
-// A step is a heel landing, a roll, then the ball of the foot, plus whatever rubs or rattles.
+// Footsteps, made in code. Every character has their own shoes, pitch and walk.
 (() => {
   "use strict";
 
-  // Everyone shares one natural step: weight, sole pressing flat, a quiet roll. People differ
-  // only a little, the way they do in life: heavier or lighter, softer or firmer, faster or slower.
-  // weight: 1 is average.  soft: 0 leather, 1 bare skin or rubber.  drag: how much the sole brushes.
+  // A step is two short, separate hits: the heel, near silence, then the softer ball of the foot.
+  // tone: pitch of the step; 1 is the middle (Iris), higher is lighter, lower is darker.
+  // hard: 0 bare skin, 1 hard leather heel.  weight: how much body lands with it.
+  // roll: ms from heel to toe.  toe: how loud the second hit is.  scuff: sole brushing the floor.
   // gap: seconds between steps.  loose: unevenness.  lean: how much quieter the second foot is.
-  function person(shoe, walk, { weight = 1, soft = 0.3, drag = 0.3, gap = 0.62, loose = 0.2, lean = 0.05, roll = 135, echoOnly = false }) {
-    const low = 1 / Math.pow(weight, 0.35), firm = 1 - soft * 0.6, slow = 1 + soft * 0.7;
-    return {
-      shoe, walk, gap, loose, lean, roll, echoOnly, level: 0.5 * Math.pow(weight, 0.5),
-      heel: {
-        ring: [], thud: [84 * low, 44, 0.55 * weight], tick: 0, bright: 1200,
-        press: [[210 * low, 0.6, 0.95, 6 * slow, 34], [640 * low, 0.5, 0.6 * firm, 5 * slow, 24], [1350, 0.5, 0.24 * firm, 5 * slow, 17]],
-      },
-      toe: {
-        ring: [], thud: [108 * low, 32, 0.16 * weight], tick: 0, bright: 1200,
-        press: [[260 * low, 0.6, 0.5, 14 * slow, 44], [820 * low, 0.5, 0.32 * firm, 13 * slow, 36], [1700, 0.5, 0.12 * firm, 12 * slow, 28]],
-      },
-      rub: [1300, 0.03 + drag * 0.08, 150 + drag * 80],
-    };
-  }
+  const person = (shoe, walk, how) => ({
+    shoe, walk, tone: 1, hard: 0.6, weight: 1, roll: 115, toe: 0.42, scuff: 0, gap: 0.6, loose: 0.2, lean: 0.05, level: 1, ...how,
+  });
 
   const WALKS = {
-    IRIS: person("Flat leather Mary Janes", "Even, poised, grounded.", { weight: 0.92, soft: 0.22, drag: 0.1, gap: 0.62, loose: 0.1, lean: 0.03, roll: 128 }),
-    AERO: person("1700s leather shoes", "Slow and certain.", { weight: 1.15, soft: 0.25, drag: 0.35, gap: 0.64, loose: 0.2, lean: 0.07, roll: 148 }),
-    ESME: person("1950s pumps under a gown", "Light and careful.", { weight: 0.84, soft: 0.1, drag: 0.15, gap: 0.64, loose: 0.1, lean: 0.02, roll: 112 }),
-    AUGUST: person("Rubber sneakers", "Easy and soft.", { weight: 0.95, soft: 0.7, drag: 0.3, gap: 0.57, loose: 0.28, lean: 0.05, roll: 122 }),
-    MARCELLA: person("Army boots", "Steady and heavy.", { weight: 1.25, soft: 0.3, drag: 0.3, gap: 0.59, loose: 0.08, lean: 0.03, roll: 132 }),
-    THOMAS: person("Worn canvas slip-ons", "Quiet, a little hesitant.", { weight: 0.8, soft: 0.75, drag: 0.45, gap: 0.68, loose: 0.36, lean: 0.12, roll: 152 }),
-    LOVE: person("Barefoot", "Light, bare skin.", { weight: 0.76, soft: 1, drag: 0.2, gap: 0.55, loose: 0.24, lean: 0.04, roll: 108 }),
-    THEODORE: person("Office loafers", "Tired, slightly dragging.", { weight: 1.16, soft: 0.35, drag: 0.8, gap: 0.68, loose: 0.26, lean: 0.1, roll: 140 }),
-    JACK: person("Platform boots", "Slouching.", { weight: 1.08, soft: 0.45, drag: 0.65, gap: 0.65, loose: 0.3, lean: 0.09, roll: 144 }),
-    DOT: person("Soft orthopaedic shoes", "Short, quick steps.", { weight: 0.74, soft: 0.8, drag: 0.6, gap: 0.47, loose: 0.24, lean: 0.12, roll: 96 }),
-    GOD: person("None", "Only the echo of a step.", { weight: 1, soft: 0.6, drag: 0, gap: 0.8, loose: 0, lean: 0, echoOnly: true }),
+    IRIS: person("Flat leather Mary Janes", "Middle tone. Even, poised, grounded.", { tone: 1, hard: 0.66, weight: 0.95, roll: 112, gap: 0.6, loose: 0.08, lean: 0.03 }),
+    AERO: person("1700s leather shoes", "Dark and low. Slow and certain.", { tone: 0.62, hard: 0.55, weight: 1.3, roll: 135, toe: 0.46, gap: 0.68, loose: 0.16, lean: 0.06 }),
+    ESME: person("1950s pumps under a gown", "Lightest. Small, neat, careful.", { tone: 1.55, hard: 0.8, weight: 0.6, roll: 82, toe: 0.32, gap: 0.55, loose: 0.08, lean: 0.02, level: 0.85 }),
+    JUNE: person("Pointed ankle boots, low heel", "Light. Easy, a little uneven.", { tone: 1.34, hard: 0.7, weight: 0.72, roll: 98, toe: 0.4, gap: 0.56, loose: 0.26, lean: 0.06, level: 0.9 }),
+    MARCELLA: person("Army boots", "Darkest. Steady and heavy.", { tone: 0.54, hard: 0.62, weight: 1.45, roll: 118, toe: 0.55, gap: 0.58, loose: 0.06, lean: 0.03 }),
+    THOMAS: person("Worn canvas slip-ons", "Soft and muffled, a little hesitant.", { tone: 0.88, hard: 0.22, weight: 0.8, roll: 130, toe: 0.55, scuff: 0.12, gap: 0.68, loose: 0.34, lean: 0.12, level: 0.9 }),
+    LOVE: person("Barefoot", "Soft pats, bare skin.", { tone: 1.12, hard: 0.05, weight: 0.7, roll: 74, toe: 0.7, gap: 0.54, loose: 0.22, lean: 0.04, level: 0.9 }),
+    THEODORE: person("Office loafers", "Light tap, tired. Slight drag.", { tone: 1.2, hard: 0.6, weight: 0.85, roll: 124, toe: 0.48, scuff: 0.2, gap: 0.64, loose: 0.24, lean: 0.1, level: 0.9 }),
+    JACK: person("Platform boots", "Low, hollow and slouching.", { tone: 0.76, hard: 0.42, weight: 1.15, roll: 142, toe: 0.5, scuff: 0.15, gap: 0.65, loose: 0.28, lean: 0.08 }),
+    DOT: person("Soft orthopaedic shoes", "Short, quick, quiet steps.", { tone: 1.08, hard: 0.26, weight: 0.62, roll: 70, toe: 0.55, scuff: 0.12, gap: 0.46, loose: 0.22, lean: 0.12, level: 0.8 }),
+    GOD: { shoe: "Does not walk", walk: "A high, straight, holy tone that swells in and out.", hum: 587.3, swell: 1.5, gap: 1.55, loose: 0, lean: 0 },
   };
 
   // ---------- one step, sample by sample ----------
@@ -50,78 +38,75 @@
     };
   }
 
+  // How a shoe and stone floor answer a knock: [Hz, ms to die away, loudness], all very short
+  // so they colour the hit without ringing.
+  const BODY = [[165, 20, 0.9], [290, 16, 1], [470, 12, 0.85], [760, 9, 0.7], [1180, 6.5, 0.55], [1850, 4.5, 0.4], [2900, 3, 0.26]];
+
   function render(who, foot = 0, sr = 48000, rnd = Math.random) {
-    const p = WALKS[who], out = new Float32Array(Math.ceil(sr * (p.echoOnly ? 1.4 : 0.72)));
+    const p = WALKS[who];
+    if (p.hum) return hum(p, sr);
+    const out = new Float32Array(Math.ceil(sr * 0.42));
     const vary = (k) => 1 + (rnd() * 2 - 1) * k;           // no two steps are the same
-    const force = vary(0.05 + p.loose * 0.35) * (foot ? 1 - p.lean : 1);
     const add = (at, ms, fn) => {
       const a = Math.max(0, Math.round((at / 1000) * sr)), n = Math.min(out.length - a, Math.ceil((ms / 1000) * sr));
       for (let i = 0; i < n; i++) out[a + i] += fn(i / sr, i / n);
     };
 
-    const land = (c, at, power) => {
-      const tilt = vary(0.035);
-      for (const [f, ms, loud] of c.ring) {
-        const fr = f * tilt * vary(0.012), l = loud * power * vary(0.18), d = ms / 1000, ph = rnd() * 6.28;
-        add(at, ms * 7, (t) => l * 0.95 * Math.sin(6.2832 * fr * t + ph) * Math.exp(-t / d) * Math.min(1, t / 0.0006));
+    const hit = (at, power, tone, hard) => {
+      const rise = (1.2 + 3.2 * (1 - hard)) / 1000, soften = (t) => (t < rise ? Math.sin((Math.PI / 2) * (t / rise)) ** 2 : 1);
+      for (const [f, ms, loud] of BODY) {
+        // Softer shoes swallow the high part of the knock.
+        const fr = f * tone * vary(0.05), dull = Math.pow(1 / (1 + fr / 900), (1 - hard) * 2.2);
+        const l = loud * dull * power * vary(0.25), d = (ms / 1000) * vary(0.15), ph = rnd() * 6.28;
+        add(at, ms * 8, (t) => l * 0.3 * Math.sin(6.2832 * fr * t + ph) * Math.exp(-t / d) * soften(t));
       }
-      const [tf, tms, tl] = c.thud, d = tms / 1000, f0 = tf * vary(0.05);
-      // Weight arrives slightly after contact and sags in pitch, so it feels like a body, not a drum.
-      add(at + 2, tms * 6, (t) => tl * power * 0.36 * Math.sin(6.2832 * f0 * (t + 0.35 * d * (1 - Math.exp(-t / (d * 0.5))))) * Math.exp(-t / d) * Math.min(1, t / 0.004));
-      // Leather and weight: noise that swells and fades, with no ringing and no hard edge.
-      for (const [f, q, loud, up, down] of c.press || []) {
-        const band = filter("band", f * tilt * vary(0.06), q, sr), dull = filter("low", Math.min(f * 2.4, 4200), 0.6, sr), l = loud * power * vary(0.15);
-        const fade = (down / 1000) * vary(0.12), rise = up / 1000;
-        add(at, up + down * 6, (t) => l * 1.7 * dull(band(rnd() * 2 - 1)) * (t < rise ? Math.sin((Math.PI / 2) * (t / rise)) ** 2 : Math.exp(-(t - rise) / fade)));
-      }
-      const hp = filter("high", c.bright * 0.6, 0.7, sr), lp = filter("low", c.bright * 2.6, 0.7, sr);
-      add(at, 24, (t) => c.tick * power * lp(hp(rnd() * 2 - 1)) * Math.exp(-t / 0.0026) * 3.2);
-      // Sole pressing flat: a short soft breath of noise that glues the parts together.
-      const bp = filter("band", c.bright * 0.55, 0.6, sr);
-      add(at + 1, 60, (t) => (c.tick * 1.1 + 0.08) * power * bp(rnd() * 2 - 1) * Math.exp(-t / 0.012));
+      // Contact: a very short puff of noise, so it is a shoe and not a drum.
+      const band = filter("band", (700 + 1500 * hard) * tone, 0.55, sr), lid = filter("low", (2200 + 3800 * hard) * Math.sqrt(tone), 0.6, sr);
+      add(at, 70, (t) => power * 0.95 * lid(band(rnd() * 2 - 1)) * Math.exp(-t / (0.006 + 0.008 * (1 - hard))) * soften(t));
+      // Body weight: one low bump, gone in a moment.
+      const low = 92 * Math.pow(tone, 0.45) * vary(0.05);
+      add(at, 130, (t) => power * p.weight * 0.34 * Math.sin(6.2832 * low * t * (1 - t)) * Math.exp(-t / 0.026) * Math.min(1, t / 0.004));
     };
 
-    const roll = p.roll * vary(0.04 + p.loose * 0.25);
-    land(p.heel, 0, force);
-    land(p.toe, roll, force * vary(0.12));
+    const force = vary(0.06 + p.loose * 0.35) * (foot ? 1 - p.lean : 1), roll = p.roll * vary(0.04 + p.loose * 0.25);
+    const tone = p.tone * vary(0.03) * (foot ? 0.97 : 1);
+    hit(0, force, tone, p.hard);
+    hit(roll, force * p.toe * vary(0.15), tone * 1.12, p.hard * 0.55);
+    if (p.scuff) {
+      const brush = filter("band", 1900 * tone, 0.7, sr);
+      add(roll + 25, 95 * vary(0.2), (t, k) => p.scuff * force * brush(rnd() * 2 - 1) * Math.sin(Math.PI * Math.sqrt(k)) ** 2);
+    }
 
-    // Grit under the sole: noise broken into tiny grains.
-    const [rf, rl, rms] = p.rub;
-    if (rl) {
-      const a = filter("band", rf * vary(0.08), 0.8, sr);
-      let grain = 0;
-      add(roll * 0.35, rms * vary(0.2), (t, k) => {
-        if (rnd() < 900 / sr) grain = 0.35 + rnd() * 0.65;
-        grain *= 0.9992;
-        return rl * force * 2.2 * a(rnd() * 2 - 1) * grain * Math.sin(Math.PI * Math.pow(k, 0.7));
-      });
-    }
-    if (p.cloth) {
-      const a = filter("band", p.cloth.freq * vary(0.1), 0.5, sr), wob = rnd() * 6;
-      add(p.cloth.at, p.cloth.ms * vary(0.15), (t, k) => p.cloth.loud * a(rnd() * 2 - 1) * Math.sin(Math.PI * k) ** 1.6 * (0.7 + 0.3 * Math.sin(t * 70 + wob)));
-    }
-    if (p.rattle) {
-      const { freq: [lo, hi], count, ms, loud, after } = p.rattle;
-      for (let i = 0; i < count; i++) {
-        const f = lo + (hi - lo) * rnd(), l = loud * force * (0.4 + rnd() * 0.6);
-        add(after + rnd() * (6 + count * 14), ms * 6, (t) => l * Math.sin(6.2832 * f * t) * Math.exp(-t / (ms / 1000)) * Math.min(1, t / 0.0004));
-      }
-    }
-    if (p.squeak && rnd() < p.squeak.chance) {
-      const f = p.squeak.freq * vary(0.12);
-      let ph = 0;
-      add(roll * 0.8, 75, (t, k) => {
-        ph += (6.2832 * f * (1 + 0.22 * k + 0.02 * Math.sin(t * 900))) / sr;
-        return p.squeak.loud * (Math.sin(ph) + 0.4 * Math.sin(ph * 2)) * Math.sin(Math.PI * k) ** 2;
-      });
-    }
     const n = out.length, tail = Math.round(sr * 0.03);
     for (let i = 0; i < tail; i++) out[n - 1 - i] *= i / tail;
-    for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] * p.level * 1.1);
+    for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] * p.level * 0.42);
     return out;
   }
 
-  // ---------- the hall: stone walls 20 metres away under a glass dome ----------
+  // God does not walk. One high, perfectly straight tone swells in and out, like an electric
+  // car reversing: no wobble, no slide, the same note every time. hum: Hz. swell: seconds.
+  function hum(p, sr) {
+    const len = Math.round(sr * p.swell), out = new Float32Array(len);
+    // Pure tones only. The near-twins shimmer slowly; the fifth and octaves make it holy.
+    const tones = [[1, 1], [1.0012, 0.6], [0.5, 0.28], [1.5, 0.2], [2, 0.16], [2.0015, 0.1], [3, 0.04]];
+    for (const [ratio, loud] of tones) {
+      const w = (6.2832 * p.hum * ratio) / sr;
+      for (let i = 0; i < len; i++) out[i] += loud * Math.cos(w * (i - len / 2)); // in step at the peak
+    }
+    let most = 0;
+    for (let i = 0; i < len; i++) {
+      out[i] *= Math.sin((Math.PI * i) / len) ** 2;  // crescendo in, then out
+      most = Math.max(most, Math.abs(out[i]));
+    }
+    for (let i = 0; i < len; i++) out[i] *= 0.2 / most;
+    return out;
+  }
+
+  // ---------- places ----------
+  // Steps have no reverb of their own. A place can add some: pass room: "hall" to walk().
+  // Nothing does yet; add more places to ROOMS as the environments are decided.
+
+  // Stone walls 20 metres away under a glass dome.
 
   function hall(sr, rnd = Math.random) {
     const n = Math.round(sr * 3.2), sides = [new Float32Array(n), new Float32Array(n)];
@@ -148,52 +133,67 @@
     return sides;
   }
 
+  const ROOMS = { hall };
+
   let audio, dry, wet;
   function wake() {
     if (typeof AudioContext === "undefined") return null;
     if (!audio) {
       audio = new AudioContext();
-      const sides = hall(audio.sampleRate), echo = audio.createBuffer(2, sides[0].length, audio.sampleRate);
-      sides.forEach((d, i) => echo.copyToChannel(d, i));
-      const room = audio.createConvolver(), unbox = audio.createBiquadFilter(), limit = audio.createDynamicsCompressor();
-      room.buffer = echo;
+      wet = {};
+      const unbox = audio.createBiquadFilter(), limit = audio.createDynamicsCompressor();
       unbox.type = "peaking"; unbox.frequency.value = 430; unbox.Q.value = 0.9; unbox.gain.value = -5; // the "cardboard" range
       limit.threshold.value = -6; limit.ratio.value = 8; limit.attack.value = 0.002; limit.release.value = 0.12;
-      dry = audio.createGain(); wet = audio.createGain();
-      dry.gain.value = wet.gain.value = 1.15; // overall footstep volume
-      dry.connect(unbox); wet.connect(room).connect(unbox);
-      unbox.connect(limit).connect(audio.destination);
+      dry = audio.createGain();
+      dry.gain.value = 1.15 * api.volume; // overall footstep volume
+      dry.connect(unbox).connect(limit).connect(audio.destination);
     }
     if (audio.state === "suspended") audio.resume().catch(() => {});
     return audio;
   }
 
+  // The reverb of one place, made the first time it is asked for.
+  function reverb(name) {
+    if (!wet[name]) {
+      const sides = ROOMS[name](audio.sampleRate), echo = audio.createBuffer(2, sides[0].length, audio.sampleRate);
+      sides.forEach((d, i) => echo.copyToChannel(d, i));
+      wet[name] = audio.createConvolver();
+      wet[name].buffer = echo;
+      wet[name].connect(dry);
+    }
+    return wet[name];
+  }
+
   // Someone walks. far: metres away, side: -1 left to 1 right; each as [start, end].
-  function walk(who, { count = 8, far = [2, 2], side = [0, 0], gap = WALKS[who].gap, delay = 0 } = {}) {
+  function walk(who, { count = 8, far = [2, 2], side = [0, 0], gap = WALKS[who].gap, delay = 0, room = null } = {}) {
     const a = wake();
     if (!a) return;
     const p = WALKS[who];
+    if (p.hum) count = Math.max(1, Math.round(count / 3)); // one swell covers a few steps' distance
     let t = a.currentTime + 0.06 + delay;
     for (let i = 0; i < count; i++) {
       const k = count > 1 ? i / (count - 1) : 1, d = far[0] + (far[1] - far[0]) * k, s = side[0] + (side[1] - side[0]) * k;
       const x = render(who, i % 2, a.sampleRate), buf = a.createBuffer(1, x.length, a.sampleRate);
       buf.copyToChannel(x, 0);
-      const src = a.createBufferSource(), air = a.createBiquadFilter(), near = a.createGain(), room = a.createGain(), pan = a.createStereoPanner();
+      const src = a.createBufferSource(), air = a.createBiquadFilter(), near = a.createGain(), pan = a.createStereoPanner();
       src.buffer = buf;
       air.type = "lowpass"; air.frequency.value = 17000 / (1 + d / 9); air.Q.value = 0.5;
-      near.gain.value = p.echoOnly ? 0 : 1 / (0.55 + d * 0.45);        // far away: less foot...
-      room.gain.value = (p.echoOnly ? 1.4 : 0.62) / Math.pow(1 + d, 0.42); // ...but still plenty of hall
+      near.gain.value = 1 / (0.7 + d * 0.16); // quieter further away, but still heard
       pan.pan.value = Math.max(-1, Math.min(1, s + (i % 2 ? 0.05 : -0.05)));
       src.connect(air).connect(pan);
       pan.connect(near).connect(dry);
-      pan.connect(room).connect(wet);
+      if (room) {
+        const send = a.createGain();
+        send.gain.value = 0.62 / Math.pow(1 + d, 0.42);
+        pan.connect(send).connect(reverb(room));
+      }
       src.start(t);
       t += gap * (1 + (Math.random() * 2 - 1) * p.loose * 0.14) * (i % 2 ? 1 - p.lean * 0.3 : 1 + p.lean * 0.3);
     }
   }
   const hush = () => { audio?.close(); audio = null; };
 
-  const api = { WALKS, render, hall, walk, hush };
+  const api = { WALKS, render, hall, walk, hush, volume: 1 };
   if (typeof window !== "undefined") window.STEPS = api;
   if (typeof module !== "undefined") module.exports = api;
 })();

@@ -20,10 +20,10 @@
 <body>
 <main>
   <h1>Footsteps</h1>
-  <p class="sub">Click a name to hear them cross the town hall towards you.</p>
+  <p class="sub">Click a name to hear them walk towards you. No reverb: that will come from each place.</p>
   <ul id="list"></ul>
 </main>
-<script src="steps.js?v=16"></script>
+<script src="steps.js?v=24"></script>
 <script>
   for (const [who, w] of Object.entries(STEPS.WALKS)) {
     const li = document.createElement("li"), b = document.createElement("button"), d = document.createElement("div");

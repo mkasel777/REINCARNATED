@@ -65,6 +65,7 @@
     if (!VOICES[who] || !times.length || audio?.state !== "running") return;
     const gain = audio.createGain(), now = audio.currentTime + 0.01;
     gain.gain.value = { thinking: 0.5, hushed: 0.4, "off screen": 0.7 }[how] ?? 1;
+    gain.gain.value *= api.volume;
     gain.connect(audio.destination);
     const parts = times.map((ms, n) => {
       const src = audio.createBufferSource();
@@ -84,6 +85,6 @@
     for (const src of parts) src.stop(now + 0.02);
   }
 
-  const api = { VOICES, render, speak, hush };
+  const api = { VOICES, render, speak, hush, volume: 1 };
   if (typeof module !== "undefined") module.exports = api; else window.VOICE = api;
 })();

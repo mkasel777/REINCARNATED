@@ -4,7 +4,7 @@
 // silence: empty black screen, in milliseconds
 // choice:  id is remembered in GAME.state; morality is added to GAME.morality
 // title:   title card
-// chapter: starts a new heading in the "Skip to" menu, top right
+// chapter: starts a new heading in the Skip to page of the Options menu, top right
 window.STORY = [
   { chapter: "Intro", say: "You’ve been sleeping for a long time." },
   { say: "Metaphorically, of course." },

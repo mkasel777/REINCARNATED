@@ -83,7 +83,7 @@
 
   function matrix(now) {
     const s = now / 1000, still = calm.matches ? 0 : 1;
-    look = look.map((v, i) => v + (mouse[i] - v) * 0.05);
+    look = look.map((v, i) => v + ((SETTINGS.sway ? mouse[i] : 0) - v) * 0.05);
     const bob = walking ? Math.abs(Math.sin(s * Math.PI / 0.62)) * 0.035 : Math.sin(s * 1.3) * 0.006;
     const cam = [at.x, at.y, at.z + bob * still];
     // Screen shake: a short rattle that dies away in just over half a second.
@@ -122,8 +122,9 @@
   });
 
   window.HALL = {
-    load, go, place, draw, shake: () => { shakeAt = performance.now(); }, hush: STEPS.hush,
+    load, go, place, draw, shake: () => { if (SETTINGS.shake) shakeAt = performance.now(); }, hush: STEPS.hush,
     approach: () => STEPS.walk("AERO", { count: 8, far: [17, 2], side: [-0.7, 0.25] }),
+    later: (ms) => { stepAt += ms; shakeAt += ms; },  // after a pause, carry on from the same spot
     show: (on) => { canvas.hidden = !on; },
     get ok() { return ok; },
     get at() { return at; },

@@ -14,7 +14,7 @@
 
   const canvas = document.getElementById("ink");
   const note = document.getElementById("note");
-  if (!canvas || !note || !window.HALL) {
+  if (!canvas || !note || !window.HALL || !window.SETTINGS) {
     // An old saved copy of the page met this newer script: fetch the page again, once.
     if (!sessionStorage.getItem("refetched")) { sessionStorage.setItem("refetched", "1"); location.reload(); }
     return;
@@ -74,7 +74,7 @@
   }
 
   const textSize = () =>
-    Math.round(Math.max(24, Math.min(50, innerWidth * 0.036, innerHeight * 0.075)) / PX);
+    Math.round(Math.max(24, Math.min(50, innerWidth * 0.036, innerHeight * 0.075)) * SETTINGS.scale / PX);
 
   function layout() {
     PX = innerWidth < 700 ? 1.5 : 2;
@@ -116,7 +116,7 @@
       if (width && width + w.adv > maxW) { lines.push([]); width = 0; }
       w.delay = t;
       // Breathe where the sentence breathes.
-      t += WORD_GAP + (/\.\.\./.test(text) ? 650 : /[.?!]”?$/.test(text) ? 420 : /,”?$/.test(text) ? 180 : 0);
+      t += SETTINGS.pace * (WORD_GAP + (/\.\.\./.test(text) ? 650 : /[.?!]”?$/.test(text) ? 420 : /,”?$/.test(text) ? 180 : 0));
       lines.at(-1).push(w);
       width += w.adv + space;
       words.push(w);
@@ -149,14 +149,16 @@
   function layoutTalk() {
     const say = beat.line || beat.text;
     const think = beat.how === "thinking";
-    const base = Math.round(Math.max(21, Math.min(30, innerWidth * 0.023, innerHeight * 0.05)) / PX);
+    const base = Math.round(Math.max(21, Math.min(30, innerWidth * 0.023, innerHeight * 0.05)) * SETTINGS.scale / PX);
     const size = beat.how === "hushed" ? Math.round(base * 0.62) : base;
     const lineH = Math.round(base * 1.45), space = size * 0.34, pad = Math.round(base * 1.1);
     const bw = Math.round(Math.min(W * 0.92, 900 / PX)), maxW = bw - pad * 2.4;
 
     const lines = [[]];
     let width = 0, t = 60, letters = 0;
-    const voice = window.VOICE?.VOICES[beat.who];
+    const pace = SETTINGS.pace;
+    const voice = pace > 0 && window.VOICE?.VOICES[beat.who];
+    const letter = voice && voice.letter * pace, every = voice && Math.ceil(voice.every / Math.min(1, pace));
     for (const text of say.split(" ")) {
       const w = makeWord(text, size, think ? LILAC : WHITE, 0, think);
       w.talk = true; w.dx = 0; w.dy = beat.who ? 0 : 4;
@@ -164,15 +166,15 @@
       w.delay = t;
       if (voice) {
         // Typed out letter by letter, with a syllable every few letters.
-        w.letter = voice.letter;
+        w.letter = letter;
         [...text].forEach((c, i) => {
-          if (/[\p{L}\p{N}]/u.test(c) && letters++ % voice.every === 0) syllables.push(t + i * voice.letter);
+          if (/[\p{L}\p{N}]/u.test(c) && letters++ % every === 0) syllables.push(t + i * letter);
         });
-        t += (w.ends.length + 1) * voice.letter;
+        t += (w.ends.length + 1) * letter;
       }
       const pause = /\.\.\./.test(text) ? 320 : /[.?!]”?$/.test(text) ? 200 : /,”?$/.test(text) ? 90 : 0;
       if (pause) letters = 0;
-      t += (voice ? 0 : TALK_GAP) + pause;
+      t += pace * ((voice ? 0 : TALK_GAP) + pause);
       lines.at(-1).push(w);
       width += w.adv + space;
       words.push(w);
@@ -258,12 +260,17 @@
     if (beat.shake) HALL.shake();
     setPhase(beat.silence ? "silence" : beat.act ? "act" : "enter");
     layout();
-    const end = words.at(-1);
-    readyAt = end ? end.delay + (end.letter ? end.letter * end.ends.length : end.talk ? TALK_IN : FADE_IN) : 0;
+    timeWords();
     if (syllables.length) {
       const late = performance.now() - phaseAt;
       window.VOICE?.speak(beat.who, syllables.map((ms) => ms - late), beat.how);
     }
+  }
+
+  // When the last word of this line has finished appearing.
+  function timeWords() {
+    const end = words.at(-1);
+    readyAt = end ? end.delay + (end.letter ? end.letter * end.ends.length : end.talk ? TALK_IN : FADE_IN) : 0;
   }
 
   function start() {
@@ -273,6 +280,23 @@
     const hall = window.STORY.findIndex((b) => b.act === "wake");
     clear(location.hash === "#hall" ? window.STORY.slice(hall) : [...window.STORY], 1200);
   }
+
+  GAME.restart = () => { GAME.state = {}; GAME.morality = 0; clear([...window.STORY], 600); };
+
+  // Freeze the story while the player walks around the map, then carry on from the same spot.
+  let pausedAt = 0;
+  GAME.pause = (on) => {
+    if (on === !!pausedAt) return;
+    HALL.hush();
+    window.VOICE?.hush();
+    if (on) { pausedAt = performance.now(); return; }
+    const gone = performance.now() - pausedAt;
+    pausedAt = 0;
+    phaseAt += gone;
+    then += gone;
+    HALL.later(gone);
+    if (phase === "act") { queue.unshift(beat); next(); }  // its sounds were cut off, so play it again
+  };
 
   // Wipe the screen and sound, then carry on from this queue.
   function clear(from, wait) {
@@ -325,6 +349,7 @@
   };
 
   function advance() {
+    if (pausedAt) return;
     if (phase === "enter") {
       phaseAt = performance.now() - readyAt;  // finish revealing the line
       window.VOICE?.hush();
@@ -345,6 +370,8 @@
     } else if (phase === "enter" && t >= readyAt) {
       setPhase(beat.title ? "end" : beat.choice ? "choose" : "wait");
       if (beat.choice) placeButtons();
+    } else if (phase === "wait" && SETTINGS.auto && !GAME.hold && t > 900 + GAME.text.length * 45) {
+      setPhase("leave");
     } else if (phase === "leave" && t > (inHall ? 170 : FADE_OUT + 250)) {
       if (queue.length) next(); else start();
     }
@@ -475,14 +502,13 @@
 
   function frame(now) {
     now = performance.now();
-    update(now);
-    draw(now);
+    if (!pausedAt) { update(now); draw(now); }
     requestAnimationFrame(frame);
   }
 
   canvas.addEventListener("click", advance);
   addEventListener("keydown", (e) => {
-    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (pausedAt || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     if (phase === "choose") {
       const els = [...choicesEl.children];
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -497,6 +523,16 @@
     if (e.key === " " || e.key === "Enter") { e.preventDefault(); advance(); }
   });
   addEventListener("resize", layout);
+
+  const loudness = () => {
+    STEPS.volume = SETTINGS.loudness;
+    if (window.VOICE) VOICE.volume = SETTINGS.loudness * SETTINGS.voices;
+  };
+  loudness();
+  SETTINGS.onChange((k) => {
+    loudness();
+    if ((k === "size" || k === "speed") && words) { layout(); timeWords(); }
+  });
 
   start();
   requestAnimationFrame(frame);
