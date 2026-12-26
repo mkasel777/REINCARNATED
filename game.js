@@ -146,7 +146,7 @@
     const say = beat.line || beat.text;
     const think = beat.how === "thinking";
     const base = Math.round(Math.max(21, Math.min(30, innerWidth * 0.023, innerHeight * 0.05)) / PX);
-    const size = beat.how === "hushed" ? Math.round(base * 0.82) : base;
+    const size = beat.how === "hushed" ? Math.round(base * 0.62) : base;
     const lineH = Math.round(base * 1.45), space = size * 0.34, pad = Math.round(base * 1.1);
     const bw = Math.round(Math.min(W * 0.92, 900 / PX)), maxW = bw - pad * 2.4;
 
@@ -233,6 +233,7 @@
     if (beat.act === "wake") { inHall = true; cover = 0; lids = 0; HALL.show(true); }
     if (beat.act === "footsteps") { HALL.approach(); lineEl.textContent = "Footsteps."; }
     if (beat.cam) HALL.go(beat.cam);
+    if (beat.shake) HALL.shake();
     setPhase(beat.silence ? "silence" : beat.act ? "act" : "enter");
     layout();
     readyAt = words.length ? words.at(-1).delay + (words[0].talk ? TALK_IN : FADE_IN) : 0;

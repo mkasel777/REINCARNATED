@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reincarnated: footsteps</title>
+<style>
+  body { margin: 0; background: #120b1a; color: #f4eee0; font: 17px/1.45 Georgia, "Times New Roman", serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-weight: 400; color: #ffd67a; margin: 0 0 4px; }
+  p { margin: 0; } .sub { color: #cbbfd8; margin-bottom: 22px; }
+  li { display: grid; grid-template-columns: 150px 1fr; gap: 4px 20px; align-items: center; padding: 13px 0; border-top: 1px solid #b8904a55; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  button { font: inherit; color: inherit; background: #2b1d3a; border: 1px solid #b8904a; padding: 9px 12px; cursor: pointer; text-align: left; }
+  button:hover, button:focus-visible { background: #8d63d2; outline: 0; }
+  small { color: #cbbfd8; font-size: 15px; }
+  @media (max-width: 520px) { li { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Footsteps</h1>
+  <p class="sub">Click a name to hear them cross the town hall towards you.</p>
+  <ul id="list"></ul>
+</main>
+<script src="steps.js?v=12"></script>
+<script>
+  for (const [who, w] of Object.entries(STEPS.WALKS)) {
+    const li = document.createElement("li"), b = document.createElement("button"), d = document.createElement("div");
+    b.textContent = "▶ " + who[0] + who.slice(1).toLowerCase();
+    b.onclick = () => { STEPS.hush(); STEPS.walk(who, { count: 9, far: [11, 1.5], side: [-0.5, 0.1] }); };
+    const p = document.createElement("p"), s = document.createElement("small");
+    p.textContent = w.walk; s.textContent = w.shoe;
+    d.append(p, s); li.append(b, d);
+    document.getElementById("list").append(li);
+  }
+</script>
+</body>
+</html>
