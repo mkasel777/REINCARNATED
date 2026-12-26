@@ -40,7 +40,7 @@
       if (place) goTo(place);
       else { if (left) w.GAME.jump(left); w.document.getElementById("go").click(); }
     };
-    frame.src = "walk.html?v=24";
+    frame.src = "walk.html?v=25";
     document.body.append(frame);
   }
 
