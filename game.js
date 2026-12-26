@@ -30,6 +30,7 @@
   let W, H, PX;             // canvas size in chunky pixels; PX = CSS pixels per chunky pixel
   let box = null, boxA = 0, bandA = 0, plate = null;  // text box, its fade, narration shade, name
   let cover = 1, lids = 0, inHall = false, then = 0;  // black over the hall, eyelids (1 = open)
+  let resume = null;        // after a skip into the town hall: the camera moves already made
   let queue, beat, words, buttons, phase, phaseAt, readyAt, picked, focus;
 
   // ---------- drawing words ----------
@@ -219,13 +220,20 @@
 
   function next() {
     beat = queue.shift();
-    if (beat.act === "wake" && !HALL.ready) {        // still loading: stay on black
+    const arriving = beat.act === "wake" || resume;
+    if (arriving && !HALL.ready) {        // still loading: stay on black
       queue.unshift(beat);
       beat = { silence: 100 };
       note.textContent = "Loading the town hall...";
-    } else if (beat.act === "wake") {
+    } else if (arriving) {
       note.textContent = HALL.ok ? "" : "The 3D town hall could not load here. The story still plays.";
       note.className = HALL.ok ? "" : "top";
+    }
+    if (resume && HALL.ready) {
+      inHall = true; cover = 0; lids = 1;
+      HALL.show(true);
+      HALL.place(resume);
+      resume = null;
     }
     picked = focus = -1;
     GAME.text = beat.say || beat.title || beat.line || beat.text || "";
@@ -242,18 +250,59 @@
   function start() {
     GAME.state = {};
     GAME.morality = 0;
-    queue = [...window.STORY];
     // Add #hall to the address to skip straight to the town hall.
-    if (location.hash === "#hall") queue = queue.slice(queue.findIndex((b) => b.act === "wake"));
-    beat = box = null;
+    const hall = window.STORY.findIndex((b) => b.act === "wake");
+    clear(location.hash === "#hall" ? window.STORY.slice(hall) : [...window.STORY], 1200);
+  }
+
+  // Wipe the screen and sound, then carry on from this queue.
+  function clear(from, wait) {
+    queue = from;
+    beat = box = resume = null;
     inHall = false; cover = 1; lids = boxA = bandA = 0;
     HALL.show(false);
     note.textContent = note.className = "";
+    choicesEl.replaceChildren();
     HALL.hush();
     layout();
     setPhase("silence");
-    beat = { silence: 1200 };
+    beat = { silence: wait };
   }
+
+  // ---------- skipping around ----------
+
+  const ACTS = { wake: "(Eyes open)", footsteps: "(Footsteps)", fadeOut: "(They walk out)" };
+  const labelOf = (b) => (b.who ? `${window.NAMES[b.who]}: ${b.line}` : b.say || b.text || b.title || ACTS[b.act] || b.act);
+
+  // Every moment in the script, in order, including what follows each answer.
+  const moments = (GAME.moments = []);
+  window.STORY.forEach((b, i) => {
+    if (b.silence) return;
+    moments.push({ beat: b, top: i, chapter: b.chapter, label: labelOf(b), queue: () => window.STORY.slice(i) });
+    b.choice?.options.forEach((opt) => opt.then.forEach((t, j) => moments.push({
+      beat: t, top: i, answer: opt, branch: true, label: `${opt.label}: ${labelOf(t)}`,
+      queue: () => [...opt.then.slice(j), ...window.STORY.slice(i + 1)],
+    })));
+  });
+
+  GAME.here = () => moments.findIndex((m) => m.beat === beat);
+
+  GAME.jump = (n) => {
+    const m = moments[n];
+    // Keep answers given before this moment; forget any that have not happened yet.
+    const kept = {};
+    let morality = 0;
+    window.STORY.slice(0, m.top + 1).forEach((b, i) => {
+      if (!b.choice) return;
+      const opt = i === m.top ? m.answer : b.choice.options.find((o) => o.value === GAME.state[b.choice.id]);
+      if (opt) { kept[b.choice.id] = opt.value; morality += opt.morality; }
+    });
+    GAME.state = kept;
+    GAME.morality = morality;
+    clear(m.queue(), 120);
+    const woke = window.STORY.findIndex((b) => b.act === "wake");
+    if (woke >= 0 && m.top > woke) resume = window.STORY.slice(woke, m.top).filter((b) => b.cam).map((b) => b.cam);
+  };
 
   function advance() {
     if (phase === "enter") {

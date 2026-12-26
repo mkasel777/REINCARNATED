@@ -61,6 +61,13 @@
     }
   }
 
+  // Skipping: stand where these camera moves, played one after another, would have ended.
+  function place(names) {
+    at = { ...lying };
+    for (const name of names) for (const [to] of MOVES[name]) Object.assign(at, to);
+    from = { ...at }; steps = []; walking = false; shakeAt = -1e9;
+  }
+
   function move(now) {
     while (steps.length) {
       const [to, ms] = steps[0];
@@ -115,7 +122,7 @@
   });
 
   window.HALL = {
-    load, go, draw, shake: () => { shakeAt = performance.now(); }, hush: STEPS.hush,
+    load, go, place, draw, shake: () => { shakeAt = performance.now(); }, hush: STEPS.hush,
     approach: () => STEPS.walk("AERO", { count: 8, far: [17, 2], side: [-0.7, 0.25] }),
     show: (on) => { canvas.hidden = !on; },
     get ok() { return ok; },
