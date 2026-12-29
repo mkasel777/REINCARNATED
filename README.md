@@ -14,3 +14,9 @@ Add `#hall` to the address to skip straight to the town hall.
 - `render.js`, `data/`: the 3D town hall and island, copied unchanged from the environment design
 
 Click, Space or Enter continues. Arrow keys and Enter (or a click) pick a choice.
+
+## Godot version (current)
+
+`godot-game/` is where the game is being made now: third person, with the whole island, the characters, sitting, swimming and the Options menu. Open `godot-game/project.godot` in Godot 4.8; the first opening takes a few minutes while it imports the files. What the environment design changed is in `godot-game/ENVIRONMENT_CHANGES.md`.
+
+The files above are the older web version. `_config.yml` keeps the Godot files off the web page.

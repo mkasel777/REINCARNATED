@@ -1,0 +1,3 @@
+# The web page is the older browser version only.
+exclude:
+  - godot-game

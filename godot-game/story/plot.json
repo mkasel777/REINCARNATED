@@ -1,0 +1,1210 @@
+{
+ "version": 1,
+ "rev": 1,
+ "cast": {
+  "IRIS": {
+   "name": "Iris",
+   "hue": "#8d63d2",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": true
+    },
+    {
+     "name": "Full smile",
+     "ready": true
+    },
+    {
+     "name": "Campaign smile",
+     "ready": false
+    },
+    {
+     "name": "Cold glare",
+     "ready": false
+    },
+    {
+     "name": "The crack",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "AERO": {
+   "name": "Aero",
+   "shown": "???",
+   "hue": "#b9772b",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": true
+    },
+    {
+     "name": "Approval",
+     "ready": true
+    },
+    {
+     "name": "Contempt",
+     "ready": true
+    },
+    {
+     "name": "Outrage",
+     "ready": true
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "JUNE": {
+   "name": "June",
+   "hue": "#a3283c",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": true
+    },
+    {
+     "name": "Warm",
+     "ready": true
+    },
+    {
+     "name": "Startled",
+     "ready": true
+    },
+    {
+     "name": "Resolve",
+     "ready": true
+    },
+    {
+     "name": "Wave",
+     "ready": true
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "ESME": {
+   "name": "Esme",
+   "hue": "#b8567f",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": true
+    },
+    {
+     "name": "Welcome",
+     "ready": true
+    },
+    {
+     "name": "Bless",
+     "ready": true
+    },
+    {
+     "name": "Fix",
+     "ready": true
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "THEODORE": {
+   "name": "Theodore",
+   "hue": "#7a5a35",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "MARCELLA": {
+   "name": "Marcella",
+   "hue": "#5f7040",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "THOMAS": {
+   "name": "Thomas",
+   "hue": "#4a6a8a",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "LOVE": {
+   "name": "Love",
+   "hue": "#c0563f",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "JACK": {
+   "name": "Jack",
+   "hue": "#454a63",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "DOT": {
+   "name": "Dot",
+   "hue": "#7f6aa8",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "GOD": {
+   "name": "God",
+   "hue": "#a8841f",
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  },
+  "GODIRIS": {
+   "name": "God",
+   "list": "God (through Iris)",
+   "hue": "#8a1f2b",
+   "scary": true,
+   "faces": [
+    {
+     "name": "Resting",
+     "ready": false
+    },
+    {
+     "name": "Happy",
+     "ready": false
+    },
+    {
+     "name": "Sad",
+     "ready": false
+    },
+    {
+     "name": "Angry",
+     "ready": false
+    },
+    {
+     "name": "Shocked",
+     "ready": false
+    },
+    {
+     "name": "Scared",
+     "ready": false
+    },
+    {
+     "name": "Suspicious",
+     "ready": false
+    },
+    {
+     "name": "Embarrassed",
+     "ready": false
+    },
+    {
+     "name": "Smug",
+     "ready": false
+    },
+    {
+     "name": "Disgusted",
+     "ready": false
+    },
+    {
+     "name": "Crying",
+     "ready": false
+    }
+   ]
+  }
+ },
+ "scenes": [
+  {
+   "id": "s001",
+   "part": "Opening",
+   "name": "Intro",
+   "place": "black",
+   "time": "day",
+   "start": "cut",
+   "end": "",
+   "who": [
+    "GOD"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i002",
+     "kind": "say",
+     "text": "You’ve been sleeping for a long time."
+    },
+    {
+     "id": "i003",
+     "kind": "say",
+     "text": "Metaphorically, of course."
+    },
+    {
+     "id": "i004",
+     "kind": "say",
+     "text": "People always say over-used metaphors when they’re trying to be deep. I always end up thinking, “You lack literacy.”"
+    },
+    {
+     "id": "i005",
+     "kind": "say",
+     "text": "But that’s just my opinion. The objectively correct one. Since I’m... you know."
+    },
+    {
+     "id": "i006",
+     "kind": "silence",
+     "secs": 2.6
+    },
+    {
+     "id": "i007",
+     "kind": "say",
+     "text": "But you have, in fact, lived your entire life with your eyes closed."
+    },
+    {
+     "id": "i008",
+     "kind": "say",
+     "text": "You grew up with mediocre parents. Mediocre siblings. A mediocre high school. Perhaps, a college, if you were lucky..."
+    },
+    {
+     "id": "i009",
+     "kind": "say",
+     "text": "And got a mediocre job."
+    },
+    {
+     "id": "i00a",
+     "kind": "say",
+     "text": "Do you ever wish you were something more?"
+    },
+    {
+     "id": "i00b",
+     "kind": "say",
+     "text": "Do you ever regret your life?"
+    }
+   ]
+  },
+  {
+   "id": "s00c",
+   "part": "Opening",
+   "name": "Would you go back?",
+   "place": "black",
+   "time": "day",
+   "start": "cut",
+   "end": "",
+   "who": [
+    "GOD"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i00d",
+     "kind": "say",
+     "text": "If you could go back, 5, 10, years, would you? Would you change the way you acted?"
+    },
+    {
+     "id": "c00e",
+     "kind": "choice",
+     "name": "Regrets",
+     "options": [
+      {
+       "id": "o00f",
+       "label": "Yes",
+       "morality": "none",
+       "size": "small",
+       "then": [
+        {
+         "id": "i00g",
+         "kind": "say",
+         "text": "Of course you would. Who wouldn’t?"
+        },
+        {
+         "id": "i00h",
+         "kind": "say",
+         "text": "We’ve all messed up. Some more than others."
+        }
+       ]
+      },
+      {
+       "id": "o00i",
+       "label": "No",
+       "morality": "none",
+       "size": "small",
+       "then": [
+        {
+         "id": "i00j",
+         "kind": "say",
+         "text": "You’re lucky."
+        },
+        {
+         "id": "i00k",
+         "kind": "say",
+         "text": "It’s easy to say you wouldn’t have changed a thing when you’re happy with how things have ended up."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s00l",
+   "part": "Opening",
+   "name": "Imagine if you died",
+   "place": "black",
+   "time": "day",
+   "start": "cut",
+   "end": "",
+   "who": [
+    "GOD"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i00m",
+     "kind": "say",
+     "text": "Now. Imagine if you died."
+    },
+    {
+     "id": "i00n",
+     "kind": "say",
+     "text": "Would you scream into the void and beg to come back?"
+    },
+    {
+     "id": "i00o",
+     "kind": "say",
+     "text": "Or, would you accept it’s your time?"
+    },
+    {
+     "id": "i00p",
+     "kind": "say",
+     "text": "So wake up. You only get one life."
+    },
+    {
+     "id": "i00q",
+     "kind": "say",
+     "text": "...Unless you ask for another."
+    },
+    {
+     "id": "i00r",
+     "kind": "silence",
+     "secs": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s00s",
+   "part": "Opening",
+   "name": "Title",
+   "place": "black",
+   "time": "day",
+   "start": "cut",
+   "end": "",
+   "who": [
+    "GOD"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i00t",
+     "kind": "title",
+     "text": "REINCARNATED"
+    }
+   ]
+  },
+  {
+   "id": "s00u",
+   "part": "Town hall",
+   "name": "Waking up",
+   "place": "hall",
+   "time": "sunrise",
+   "start": "eyes",
+   "end": "",
+   "who": [
+    "IRIS",
+    "AERO"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i00v",
+     "kind": "steps",
+     "who": "AERO",
+     "way": "closer",
+     "secs": 4.6,
+     "cam": "asleep"
+    },
+    {
+     "id": "i00w",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "Uhm...",
+     "how": "thinking",
+     "cam": "waking",
+     "mood": "Dazed"
+    },
+    {
+     "id": "i00x",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "What the hell?",
+     "how": "thinking",
+     "mood": "Dazed"
+    },
+    {
+     "id": "i00y",
+     "kind": "text",
+     "text": "Every color imaginable beams down at you.",
+     "cam": "dome"
+    },
+    {
+     "id": "i00z",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "Am I dreaming or something?",
+     "how": "thinking",
+     "cam": "waking",
+     "mood": "Dazed"
+    }
+   ]
+  },
+  {
+   "id": "s010",
+   "part": "Town hall",
+   "name": "The stranger",
+   "place": "hall",
+   "time": "sunrise",
+   "start": "on",
+   "end": "",
+   "who": [
+    "IRIS",
+    "AERO"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i011",
+     "kind": "line",
+     "who": "AERO",
+     "text": "We’re all waiting on you.",
+     "how": "off screen",
+     "shake": true,
+     "cam": "startled",
+     "mood": "Startled"
+    },
+    {
+     "id": "i012",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "...What?",
+     "cam": "stir",
+     "mood": "Startled"
+    },
+    {
+     "id": "i013",
+     "kind": "line",
+     "who": "AERO",
+     "text": "God said you were the last one to arrive.",
+     "how": "off screen",
+     "cam": "floor"
+    },
+    {
+     "id": "i014",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "Is this a new dead guy? Who does he think he is?",
+     "how": "thinking",
+     "cam": "lookForHim",
+     "mood": "Wary"
+    },
+    {
+     "id": "i015",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "No one’s waiting on me, man. I’ve been here for 20 years.",
+     "cam": "floor",
+     "mood": "Annoyed"
+    },
+    {
+     "id": "i016",
+     "kind": "text",
+     "text": "He sighs.",
+     "cam": "himAbove",
+     "mood": "disappointed"
+    },
+    {
+     "id": "i017",
+     "kind": "line",
+     "who": "AERO",
+     "text": "You’re not in whatever district you’re in anymore.",
+     "cam": "himAbove",
+     "mood": "Annoyed"
+    },
+    {
+     "id": "i018",
+     "kind": "text",
+     "text": "He grabs your hand and inspects it.",
+     "cam": "handTaken"
+    },
+    {
+     "id": "i019",
+     "kind": "line",
+     "who": "AERO",
+     "text": "Holy mother of- you’re in 77?",
+     "cam": "lookUpAtHim",
+     "mood": "Shocked"
+    },
+    {
+     "id": "i01a",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "Hate to break it to you. So are you.",
+     "cam": "floor",
+     "mood": "Small smile"
+    },
+    {
+     "id": "i01b",
+     "kind": "text",
+     "text": "He groans.",
+     "cam": "himAbove",
+     "mood": "Annoyed"
+    }
+   ]
+  },
+  {
+   "id": "s01c",
+   "part": "Town hall",
+   "name": "On your feet",
+   "place": "hall",
+   "time": "sunrise",
+   "start": "on",
+   "end": "",
+   "who": [
+    "IRIS",
+    "AERO"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i01d",
+     "kind": "text",
+     "text": "Before you can say anything else, the man jolts you up to your feet.",
+     "cam": "pulledUp",
+     "shake": true,
+     "mood": "Shocked"
+    },
+    {
+     "id": "i01e",
+     "kind": "text",
+     "text": "You look him up and down.",
+     "cam": "lookHimOver"
+    },
+    {
+     "id": "i01f",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "You lived a long life, huh?",
+     "cam": "her",
+     "mood": "sarcastic"
+    },
+    {
+     "id": "i01g",
+     "kind": "line",
+     "who": "AERO",
+     "text": "I’m 44.",
+     "mood": "disappointed",
+     "cam": "him"
+    },
+    {
+     "id": "i01h",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "Oh my god.",
+     "how": "hushed",
+     "cam": "her",
+     "mood": "Shocked"
+    },
+    {
+     "id": "i01i",
+     "kind": "line",
+     "who": "AERO",
+     "text": "And...",
+     "cam": "him"
+    }
+   ]
+  },
+  {
+   "id": "s01j",
+   "part": "Town hall",
+   "name": "District 05",
+   "place": "hall",
+   "time": "sunrise",
+   "start": "on",
+   "end": "",
+   "who": [
+    "IRIS",
+    "AERO"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i01k",
+     "kind": "text",
+     "text": "He flashes his hand at you. On the dorsal, it says clearly.",
+     "cam": "lookAtHisHand"
+    },
+    {
+     "id": "i01l",
+     "kind": "text",
+     "text": "District 05."
+    },
+    {
+     "id": "i01m",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "...How?",
+     "mood": "dumbfounded",
+     "cam": "her"
+    },
+    {
+     "id": "i01n",
+     "kind": "line",
+     "who": "AERO",
+     "text": "You couldn’t tell by the lights? The windows? You’re not in 77.",
+     "cam": "lookAtWindows"
+    },
+    {
+     "id": "i01o",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "What an attitude.",
+     "how": "thinking",
+     "cam": "her",
+     "mood": "Annoyed"
+    },
+    {
+     "id": "i01p",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "Forgive me. 20 years in the afterlife makes me averse to change.",
+     "mood": "sarcastic",
+     "cam": "behindHer"
+    },
+    {
+     "id": "i01q",
+     "kind": "line",
+     "who": "AERO",
+     "text": "Only 20? You died in 2006...? No wonder you’re in 77.",
+     "mood": "judging",
+     "cam": "him"
+    },
+    {
+     "id": "i01r",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "Hey- I know many Babylonians, alright? I heard 05 only has folks from the middle ages.",
+     "cam": "behindHer",
+     "mood": "Annoyed"
+    },
+    {
+     "id": "i01s",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "Does your district have folks from Before Christ?",
+     "cam": "her",
+     "mood": "sarcastic"
+    },
+    {
+     "id": "i01t",
+     "kind": "line",
+     "who": "AERO",
+     "text": "I’m not talking to someone who still believes in “Before Christ.”",
+     "cam": "him",
+     "mood": "judging"
+    }
+   ]
+  },
+  {
+   "id": "s01u",
+   "part": "Town hall",
+   "name": "Follow him",
+   "place": "hall",
+   "time": "sunrise",
+   "start": "on",
+   "end": "walk",
+   "who": [
+    "IRIS",
+    "AERO"
+   ],
+   "status": "done",
+   "items": [
+    {
+     "id": "i01v",
+     "kind": "line",
+     "who": "AERO",
+     "text": "Now, follow.",
+     "cam": "behindHer"
+    },
+    {
+     "id": "i01w",
+     "kind": "text",
+     "text": "He begins to walk away.",
+     "cam": "turnToDoor"
+    },
+    {
+     "id": "i01x",
+     "kind": "line",
+     "who": "IRIS",
+     "text": "So rude.",
+     "how": "thinking",
+     "cam": "herLeaving",
+     "mood": "Annoyed"
+    }
+   ]
+  }
+ ]
+}
